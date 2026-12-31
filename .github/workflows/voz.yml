@@ -1,0 +1,29 @@
+name: Crear voz
+on: workflow_dispatch
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts
+          i=0
+          decir() {
+            i=$((i+1))
+            edge-tts --voice es-ES-AlvaroNeural --rate="$1" --pitch="$2" --text "$3" --write-media t.mp3
+            ffmpeg -y -i t.mp3 -af "apad=pad_dur=$4" -ar 48000 -ac 1 p$i.wav
+            echo "file 'p$i.wav'" >> lista.txt
+          }
+          decir +4% +8Hz "¿Cómo fue posible que una ciudad ardiera durante treinta horas... si tenía agua y bomberos?" 0.5
+          decir -8% -4Hz "Baltimore. Mil novecientos cuatro." 0.4
+          decir +10% +6Hz "¡Llegaron bomberos de Washington, Nueva York y Filadelfia!" 0.3
+          decir -12% -6Hz "Pero había un problema..." 0.6
+          decir +0% +2Hz "Muchas de sus mangueras... ¡no encajaban en las bocas de riego!" 0.5
+          decir -4% -5Hz "El fuego destruyó unos mil quinientos edificios." 0.5
+          decir +3% +4Hz "En mil novecientos cinco, por fin, se aprobó una rosca estándar." 0.6
+          decir -5% -2Hz "Pero en dos mil cuatro, solo dieciocho de las cuarenta y ocho mayores ciudades de Estados Unidos la tenían en sus bocas de riego." 0.3
+          ffmpeg -y -f concat -i lista.txt voz.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voz
+          path: voz.mp3
